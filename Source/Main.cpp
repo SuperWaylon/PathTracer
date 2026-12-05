@@ -1,7 +1,24 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
+#include "Camera.h"
+#include "Ray.h"
 
-#include <cstdlib>
+#include <glm/glm.hpp>
+
+glm::vec3 RayColor(const Ray& ray)
+{
+    // Unit direction, so y is in [-1, 1].
+    glm::vec3 direction = glm::normalize(ray.direction);
+
+    // Remap y from [-1, 1] to [0, 1].
+    float t = (direction.y + 1.0f) * 0.5f;
+
+    glm::vec3 white{ 1.0f, 1.0f, 1.0f };
+    glm::vec3 skyBlue{ 0.5f, 0.7f, 1.0f };
+
+    // t = 0 gives white, t = 1 gives sky blue.
+    return glm::mix(white, skyBlue, t);
+}
 
 int main(int argc, char* argv[])
 {
@@ -17,6 +34,10 @@ int main(int argc, char* argv[])
     }
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
+
+    // Floating-point division, not integer.
+    float aspectRatio = static_cast<float>(WIDTH) / static_cast<float>(HEIGHT);
+    Camera camera(aspectRatio);
 
     bool quit = false;
 
@@ -37,23 +58,26 @@ int main(int argc, char* argv[])
         if (quit)
             break;
 
-        // Clear the framebuffer to black.
         framebuffer.Clear();
 
-        // Generate randomly positioned white pixels.
-        for (int i = 0; i < 300; i++)
+        for (int y = 0; y < HEIGHT; y++)
         {
-            framebuffer.SetPixel(
-                std::rand() % WIDTH,
-                std::rand() % HEIGHT,
-                glm::vec3(1.0f)
-            );
+            for (int x = 0; x < WIDTH; x++)
+            {
+                // Pixel center, with V flipped (framebuffer origin is top-left, viewport is bottom-left).
+                glm::vec2 uv{
+                    (x + 0.5f) / WIDTH,
+                    1.0f - ((y + 0.5f) / HEIGHT)
+                };
+
+                Ray ray = camera.GetRay(uv);
+                glm::vec3 color = RayColor(ray);
+
+                framebuffer.SetPixel(x, y, color);
+            }
         }
 
-        // Upload the pixel data to the SDL texture.
         framebuffer.Update();
-
-        // Display the framebuffer texture.
         renderer.Present(framebuffer.GetTexture());
     }
 

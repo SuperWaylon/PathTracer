@@ -1,0 +1,8 @@
+.vs/
+x64/
+Debug/
+Release/
+Build/*.exe
+Build/*.pdb
+Build/*.ilk
+*.user

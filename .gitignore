@@ -6,3 +6,6 @@ Build/*.exe
 Build/*.pdb
 Build/*.ilk
 *.user
+*.obj
+*.log
+*.tlog

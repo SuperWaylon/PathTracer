@@ -2,6 +2,7 @@
 #include "Framebuffer.h"
 #include "Camera.h"
 #include "Scene.h"
+#include "Sphere.h"
 
 int main(int argc, char* argv[])
 {
@@ -22,6 +23,10 @@ int main(int argc, char* argv[])
     Camera camera(aspectRatio);
 
     Scene scene;
+
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f,  0.0f, -5.0f }, 1.0f, glm::vec3{ 1, 0, 0 }));    // red, front
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 1.0f,  0.3f, -8.0f }, 1.5f, glm::vec3{ 0, 1, 0 }));    // green, behind, overlaps
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -2.0f, -0.5f, -7.0f }, 1.2f, glm::vec3{ 0, 0, 1 }));    // blue
 
     bool quit = false;
 

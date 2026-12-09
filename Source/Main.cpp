@@ -1,24 +1,7 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
 #include "Camera.h"
-#include "Ray.h"
-
-#include <glm/glm.hpp>
-
-glm::vec3 RayColor(const Ray& ray)
-{
-    // Unit direction, so y is in [-1, 1].
-    glm::vec3 direction = glm::normalize(ray.direction);
-
-    // Remap y from [-1, 1] to [0, 1].
-    float t = (direction.y + 1.0f) * 0.5f;
-
-    glm::vec3 white{ 1.0f, 1.0f, 1.0f };
-    glm::vec3 skyBlue{ 0.5f, 0.7f, 1.0f };
-
-    // t = 0 gives white, t = 1 gives sky blue.
-    return glm::mix(white, skyBlue, t);
-}
+#include "Scene.h"
 
 int main(int argc, char* argv[])
 {
@@ -35,9 +18,10 @@ int main(int argc, char* argv[])
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
 
-    // Floating-point division, not integer.
     float aspectRatio = static_cast<float>(WIDTH) / static_cast<float>(HEIGHT);
     Camera camera(aspectRatio);
+
+    Scene scene;
 
     bool quit = false;
 
@@ -58,26 +42,16 @@ int main(int argc, char* argv[])
         if (quit)
             break;
 
+        // clear the framebuffer to black.
         framebuffer.Clear();
 
-        for (int y = 0; y < HEIGHT; y++)
-        {
-            for (int x = 0; x < WIDTH; x++)
-            {
-                // Pixel center, with V flipped (framebuffer origin is top-left, viewport is bottom-left).
-                glm::vec2 uv{
-                    (x + 0.5f) / WIDTH,
-                    1.0f - ((y + 0.5f) / HEIGHT)
-                };
+        // render the scene into the framebuffer.
+        scene.Render(framebuffer, camera);
 
-                Ray ray = camera.GetRay(uv);
-                glm::vec3 color = RayColor(ray);
-
-                framebuffer.SetPixel(x, y, color);
-            }
-        }
-
+        // upload the pixel data to the SDL texture.
         framebuffer.Update();
+
+        // display the framebuffer texture.
         renderer.Present(framebuffer.GetTexture());
     }
 

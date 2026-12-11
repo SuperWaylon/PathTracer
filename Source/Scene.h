@@ -15,7 +15,8 @@ public:
 	Scene() = default;
 
 	void AddObject(std::unique_ptr<Object> object);
-	void Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 1);
+	void SetSky(const glm::vec3& top, const glm::vec3& bottom) { m_skyTop = top; m_skyBottom = bottom; }
+	void Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples = 1, int maxDepth = 10);
 
 private:
 	glm::vec3 Trace(const Ray& ray, int depth);

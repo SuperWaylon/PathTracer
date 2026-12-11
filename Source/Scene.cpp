@@ -2,41 +2,42 @@
 #include "Random.h"
 
 #include <algorithm>
+#include <execution>
 #include <limits>
+#include <numeric>
 
 void Scene::AddObject(std::unique_ptr<Object> object)
 {
 	m_objects.push_back(std::move(object));
 }
 
-void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples)
+void Scene::Render(Framebuffer& framebuffer, Camera& camera, size_t numSamples, int maxDepth)
 {
-	constexpr int DEPTH = 10; 
-
 	numSamples = std::max<size_t>(1, numSamples);
 
-	for (int y = 0; y < framebuffer.GetHeight(); y++)
-	{
-		for (int x = 0; x < framebuffer.GetWidth(); x++)
+	std::vector<int> rows(framebuffer.GetHeight());
+	std::iota(rows.begin(), rows.end(), 0);
+
+	std::for_each(std::execution::par, rows.begin(), rows.end(), [&](int y)
 		{
-			glm::vec3 color{ 0.0f };
-
-			for (size_t i = 0; i < numSamples; i++)
+			for (int x = 0; x < framebuffer.GetWidth(); x++)
 			{
-				glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() };
+				glm::vec3 color{ 0.0f };
 
-				float u = (x + offset.x) / framebuffer.GetWidth();
-				float v = 1.0f - ((y + offset.y) / framebuffer.GetHeight());
+				for (size_t i = 0; i < numSamples; i++)
+				{
+					glm::vec2 offset{ Random::GetFloat(), Random::GetFloat() };
 
-				Ray ray = camera.GetRay(glm::vec2{ u, v });
-				color += Trace(ray, DEPTH);
+					float u = (x + offset.x) / framebuffer.GetWidth();
+					float v = 1.0f - ((y + offset.y) / framebuffer.GetHeight());
+
+					Ray ray = camera.GetRay(glm::vec2{ u, v });
+					color += Trace(ray, maxDepth);
+				}
+
+				framebuffer.SetPixel(x, y, color / static_cast<float>(numSamples));
 			}
-
-			glm::vec3 pixelColor = color / static_cast<float>(numSamples);
-
-			framebuffer.SetPixel(x, y, pixelColor);
-		}
-	}
+		});
 }
 
 glm::vec3 Scene::Trace(const Ray& ray, int depth)

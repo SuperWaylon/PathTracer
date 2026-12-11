@@ -12,16 +12,17 @@ namespace Random
         return engine;
     }
 
-    // float in [0, 1)
     inline float Float()
     {
         static thread_local std::uniform_real_distribution<float> dist{ 0.0f, 1.0f };
         return dist(Engine());
     }
 
-    inline float GetFloat() { return Float(); }
+    inline float Float(float min, float max) { return min + (max - min) * Float(); }
 
-    // uniformly distributed unit vector
+    inline float GetFloat() { return Float(); }
+    inline float GetFloat(float min, float max) { return Float(min, max); }
+
     inline glm::vec3 OnUnitSphere()
     {
         static thread_local std::normal_distribution<float> dist{ 0.0f, 1.0f };

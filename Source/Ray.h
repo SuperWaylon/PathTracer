@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <memory>
 
 struct Ray
 {
@@ -27,8 +28,9 @@ struct Ray
 
 struct HitRecord
 {
-    glm::vec3 point{ 0.0f };   // intersection point
-    glm::vec3 normal{ 0.0f };  // surface normal at the intersection
-    float t{ 0.0f };           // ray parameter at the intersection
-    glm::vec3 color{ 0.0f };   // color of the intersected object
+    glm::vec3 point{ 0.0f };
+    glm::vec3 normal{ 0.0f };
+    float t{ 0.0f };
+
+    std::shared_ptr<class Material> material;
 };
